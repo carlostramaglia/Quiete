@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiete</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* layout: una colonna da telefono, schede in basso, aiuto sempre in alto */
+:root{
+  --bg:#e9efec; --surface:#f7faf8; --ink:#1f3a36; --soft:#526b66;
+  --lav:#6c5f9e; --lav-wash:#ddd8ee; --sand:#efe3cc; --line:#cbd8d3; --on-lav:#ffffff;
+  --display:"Young Serif",Georgia,serif;
+  --body:"Figtree",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#10201e; --surface:#182b28; --ink:#e4efeb; --soft:#a3bbb5;
+    --lav:#b9abe8; --lav-wash:#332f4d; --sand:#3a3424; --line:#2d4440; --on-lav:#1d1735;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10201e; --surface:#182b28; --ink:#e4efeb; --soft:#a3bbb5;
+  --lav:#b9abe8; --lav-wash:#332f4d; --sand:#3a3424; --line:#2d4440; --on-lav:#1d1735;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body);}
+.app{max-width:460px;margin:0 auto;padding:var(--safe-area-inset-top,env(safe-area-inset-top)) 18px calc(150px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom)));}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 0 8px}
+.brand{font:400 22px var(--display)}
+h1,h2{font-family:var(--display);font-weight:400;text-wrap:balance;margin:0}
+h1{font-size:30px;line-height:1.2}
+h2{font-size:20px;line-height:1.3}
+p{margin:0}
+.soft{color:var(--soft)}
+.small{font-size:14px}
+button{font:500 15px var(--body);color:var(--ink);cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:10px 18px}
+button.primary{background:var(--lav);border-color:var(--lav);color:var(--on-lav);font-weight:600}
+button.link{background:none;border:0;padding:4px 0;color:var(--soft);text-decoration:underline;font-size:14px}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--lav);outline-offset:2px}
+.help-btn{border-color:var(--lav);color:var(--lav);font-weight:600}
+section.view{display:none;flex-direction:column;gap:28px;padding-top:14px}
+section.view.on{display:flex}
+.stack{display:flex;flex-direction:column;gap:12px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.thought{background:var(--sand);border:0}
+.thought blockquote{margin:0;font:400 21px/1.4 var(--display)}
+/* volti */
+.faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
+.faces svg{display:block;width:100%;height:auto;border-radius:999px 999px 16px 16px}
+figure{margin:0;display:flex;flex-direction:column;gap:8px}
+figcaption{text-align:center}
+/* meteo */
+.moods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.moods button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 2px;border-radius:40px;font-size:12px}
+.moods button[aria-pressed="true"]{background:var(--lav-wash);border-color:var(--lav)}
+svg.w{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:12px;color:var(--soft)}
+.week div{display:flex;flex-direction:column;align-items:center;gap:6px}
+.week span{display:block;height:24px;line-height:0}
+.week svg.w{width:24px;height:24px;color:var(--ink)}
+.week .none{width:6px;height:6px;margin:9px;border-radius:50%;background:var(--line)}
+textarea{width:100%;min-height:96px;resize:vertical;font:400 16px/1.5 var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+label{font-weight:600}
+/* respiro */
+.breath{display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center}
+.orb-wrap{width:min(280px,76vw);aspect-ratio:1;position:relative;display:grid;place-items:center}
+.ring{position:absolute;inset:0;border:1px dashed var(--line);border-radius:50%}
+.orb{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 40%,var(--lav-wash),var(--lav) 140%);transform:scale(.5);transition:transform 4s ease-in-out}
+.phase{position:relative;font:400 24px var(--display)}
+.choices{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.choices button[aria-pressed="true"]{background:var(--lav-wash);border-color:var(--lav)}
+/* diario */
+.entry{border-top:1px solid var(--line);padding:14px 0;display:flex;flex-direction:column;gap:4px}
+.entry .text{white-space:pre-wrap;overflow-wrap:anywhere}
+.entry-head{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px;color:var(--soft)}
+/* musica */
+.track{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border-radius:20px;padding:14px 16px}
+.track[aria-pressed="true"]{background:var(--lav-wash);border-color:var(--lav)}
+.track .play{flex:none;width:40px;height:40px;border-radius:50%;background:var(--lav);color:var(--on-lav);display:grid;place-items:center}
+.track .play svg{width:18px;height:18px;fill:currentColor}
+.track span span{display:block}
+input[type=range]{width:100%;accent-color:var(--lav)}
+.now{position:fixed;left:12px;right:12px;bottom:calc(68px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom)));max-width:436px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--lav-wash);border:1px solid var(--lav);border-radius:999px;padding:6px 6px 6px 18px;font-size:14px}
+.now[hidden]{display:none}
+.reminder[hidden]{display:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=time]{font:500 16px var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 14px}
+/* aiuto */
+.num{display:flex;justify-content:space-between;align-items:center;gap:12px;text-decoration:none;color:inherit;border-top:1px solid var(--line);padding:14px 0}
+.num b{font:400 22px var(--display);color:var(--lav);white-space:nowrap;font-variant-numeric:tabular-nums}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:8px 12px calc(8px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom)));display:flex;justify-content:center;gap:6px}
+nav button{flex:1;max-width:140px;border-color:transparent;background:none}
+nav button[aria-current="page"]{background:var(--lav-wash)}
+@media (prefers-reduced-motion:reduce){.orb{transition:none;transform:scale(.8)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <span class="brand">Quiete</span>
+    <button class="help-btn" data-go="aiuto">Aiuto ora</button>
+  </header>
+
+  <main>
+  <section class="view on" id="v-oggi">
+    <figure>
+      <div class="faces" id="faces"></div>
+      <figcaption class="soft small">Capita a tante persone di commuoversi. E di ricominciare a sperare.</figcaption>
+    </figure>
+    <div class="stack">
+      <h1>Che tempo fa dentro di te?</h1>
+      <div class="moods" id="moods"></div>
+      <p class="soft" id="mood-reply" aria-live="polite">Scegli quello che ti somiglia di più. Non ci sono risposte giuste.</p>
+    </div>
+    <div class="panel thought">
+      <p class="small soft">Pensiero di oggi</p>
+      <blockquote id="quote"></blockquote>
+      <p id="question"></p>
+      <div><button id="to-diary">Rispondi nel diario</button></div>
+    </div>
+    <div class="stack">
+      <h2>I tuoi ultimi sette giorni</h2>
+      <div class="week" id="week"></div>
+    </div>
+    <div class="panel reminder" id="reminder" hidden>
+      <h2>Un promemoria al giorno</h2>
+      <label for="rem-time" class="small">A che ora?</label>
+      <div class="row">
+        <input type="time" id="rem-time" value="20:30">
+        <button type="button" id="rem-btn">Attiva</button>
+      </div>
+      <p class="small soft" id="rem-msg" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="view" id="v-respiro">
+    <div class="stack">
+      <h1>Fermati un momento</h1>
+      <p class="soft">Segui il cerchio. Se ti gira la testa o ti senti a disagio, torna a respirare come ti viene.</p>
+    </div>
+    <div class="breath">
+      <div class="orb-wrap"><div class="ring"></div><div class="orb" id="orb"></div><span class="phase" id="phase" aria-live="polite">Quando vuoi</span></div>
+      <div class="choices" id="patterns"></div>
+      <button class="primary" id="breath-btn">Inizia 2 minuti</button>
+      <p class="soft small" id="breath-left">&nbsp;</p>
+    </div>
+  </section>
+
+  <section class="view" id="v-diario">
+    <div class="stack">
+      <h1>Il tuo diario</h1>
+      <p class="soft small">Quello che scrivi resta su questo telefono. Se disinstalli l’app, si perde.</p>
+    </div>
+    <form class="stack" id="form">
+      <p id="prompt" class="soft"></p>
+      <label for="note">Che cosa ti pesa o ti occupa la mente?</label>
+      <textarea id="note"></textarea>
+      <label for="thanks">Una cosa per cui provi gratitudine</label>
+      <textarea id="thanks" style="min-height:64px"></textarea>
+      <button class="primary" type="submit">Salva nel diario</button>
+      <p class="small soft" id="saved" aria-live="polite"></p>
+    </form>
+    <div id="entries"></div>
+  </section>
+
+  <section class="view" id="v-musica">
+    <div class="stack">
+      <h1>Musica per come vuoi stare</h1>
+      <p class="soft small">Brani creati dall’app mentre li ascolti. Se non senti nulla, alza il volume e controlla che il telefono non sia in silenzioso.</p>
+    </div>
+    <div class="choices" id="cats"></div>
+    <div class="stack" id="tracks"></div>
+    <div class="stack">
+      <label for="vol">Volume</label>
+      <input type="range" id="vol" min="0" max="100" value="70">
+    </div>
+    <div class="stack">
+      <h2>Si spegne da sola dopo</h2>
+      <div class="choices" id="timers"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-aiuto">
+    <div class="stack">
+      <h1>Non devi affrontarlo senza nessuno</h1>
+      <p>Se sei in pericolo o pensi di farti del male, chiama subito il <b>112</b> o vai al pronto soccorso.</p>
+    </div>
+    <div>
+      <a class="num" href="tel:112"><span>Emergenze<br><span class="soft small">Sempre, tutti i giorni</span></span><b>112</b></a>
+      <a class="num" href="tel:0223272327"><span>Telefono Amico Italia<br><span class="soft small">Ascolto, di norma dalle 9 alle 24</span></span><b>02 2327 2327</b></a>
+      <a class="num" href="tel:19696"><span>Telefono Azzurro<br><span class="soft small">Per bambini e adolescenti</span></span><b>19696</b></a>
+      <a class="num" href="tel:1522"><span>Antiviolenza e stalking<br><span class="soft small">Numero nazionale</span></span><b>1522</b></a>
+    </div>
+    <div class="panel">
+      <h2>Parlare con qualcuno aiuta</h2>
+      <p>Puoi scrivere o chiamare una persona di cui ti fidi, oppure chiedere al medico di famiglia o al consultorio come trovare uno psicologo.</p>
+      <p class="soft small">Quiete è un piccolo aiuto al benessere. Non fa diagnosi e non sostituisce un professionista.</p>
+    </div>
+  </section>
+  </main>
+</div>
+
+<div class="now" id="now" hidden><span id="now-name" aria-live="polite"></span><button type="button" id="now-stop">Ferma</button></div>
+
+<nav aria-label="Sezioni">
+  <button data-go="oggi" aria-current="page">Oggi</button>
+  <button data-go="respiro">Respira</button>
+  <button data-go="musica">Musica</button>
+  <button data-go="diario">Diario</button>
+</nav>
+
+<script src="native.js"></script>
+<script>
+(async function(){
+const $=id=>document.getElementById(id);
+let mem={};
+const native=window.QuieteNative;
+if(native)await native.restore().catch(()=>{});
+const load=(k,d)=>{try{const v=localStorage.getItem('quiete.'+k);return v?JSON.parse(v):(mem[k]??d)}catch(e){return mem[k]??d}};
+const save=(k,v)=>{mem[k]=v;native?.persist(k,JSON.stringify(v));try{localStorage.setItem('quiete.'+k,JSON.stringify(v));return true}catch(e){return false}};
+const dayKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+
+const cloud='M8 22h15a5 5 0 0 0 .5-10A7.5 7.5 0 0 0 9 13.5 4.3 4.3 0 0 0 8 22Z';
+const sun='<circle cx="16" cy="16" r="6"/><path d="M16 4v3M16 25v3M4 16h3M25 16h3M7.5 7.5l2 2M22.5 22.5l2 2M24.5 7.5l-2 2M9.5 22.5l-2 2"/>';
+const MOODS=[
+ ['sereno','Sereno',sun,'Che bello. Prova a notare che cosa ti sta facendo bene oggi.'],
+ ['variabile','Variabile','<circle cx="11" cy="10" r="4"/><path d="M11 2.5v1M3.5 10h1M5.5 4.5l1 1M17 4.5l-1 1"/><path d="M11 25h13a4.5 4.5 0 0 0 .3-9A6.5 6.5 0 0 0 12 17a4 4 0 0 0-1 8Z"/>','Un po’ e un po’. Va bene non avere un solo stato d’animo.'],
+ ['nuvoloso','Nuvoloso','<path d="'+cloud+'"/>','Giornata pesante. Puoi scrivere due righe nel diario, senza ordine.'],
+ ['pioggia','Pioggia','<path d="M8 19h15a5 5 0 0 0 .5-10A7.5 7.5 0 0 0 9 10.500 4.3 4.3 0 0 0 8 19Z"/><path d="M11 23l-1.500 4M17 23l-1.500 4M23 23l-1.500 4"/>','Mi dispiace che sia così. Un minuto di respiro può essere un primo passo.'],
+ ['temporale','Temporale','<path d="M8 19h15a5 5 0 0 0 .5-10A7.5 7.5 0 0 0 9 10.500 4.3 4.3 0 0 0 8 19Z"/><path d="M17 19l-4 6h5l-3 5"/>','È tanto da portare. Parlane con qualcuno: in “Aiuto ora” trovi chi può ascoltarti.']
+];
+const icon=p=>'<svg class="w" viewBox="0 0 32 32" aria-hidden="true">'+p+'</svg>';
+
+function renderMood(){
+  const all=load('moods',{}), today=all[dayKey(new Date())];
+  $('moods').innerHTML=MOODS.map(m=>'<button type="button" data-mood="'+m[0]+'" aria-pressed="'+(today===m[0])+'">'+icon(m[2])+m[1]+'</button>').join('');
+  const cur=MOODS.find(m=>m[0]===today);
+  if(cur)$('mood-reply').textContent=cur[3];
+  let html='';
+  for(let i=6;i>=0;i--){
+    const d=new Date();d.setDate(d.getDate()-i);
+    const m=MOODS.find(x=>x[0]===all[dayKey(d)]);
+    html+='<div>'+(m?'<span role="img" aria-label="'+m[1]+'">'+icon(m[2])+'</span>':'<span class="none" role="img" aria-label="nessuna nota"></span>')+(i?d.toLocaleDateString('it-IT',{weekday:'short'}):'oggi')+'</div>';
+  }
+  $('week').innerHTML=html;
+}
+$('moods').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const all=load('moods',{});all[dayKey(new Date())]=b.dataset.mood;save('moods',all);renderMood();
+});
+
+const THOUGHTS=[
+ ['Non serve risolvere tutto oggi.','Che cosa può aspettare fino a domani?'],
+ ['Puoi essere gentile con te, anche quando sbagli.','Che cosa diresti a una persona cara nella tua situazione?'],
+ ['Anche un piccolo passo è un passo.','Qual è la cosa più piccola che puoi fare adesso?'],
+ ['Le emozioni arrivano, restano un po’ e poi cambiano.','Che cosa stai provando, in una parola?'],
+ ['Il silenzio può essere un luogo in cui riposare.','Qual è un momento recente in cui hai sentito pace?'],
+ ['Chiedere aiuto è un modo di prendersi cura di sé.','Chi potresti contattare questa settimana?'],
+ ['C’è qualcosa di buono anche nei giorni ordinari.','Che cosa di semplice ti ha fatto bene oggi?']
+];
+const t=THOUGHTS[Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)%THOUGHTS.length];
+$('quote').textContent=t[0];$('question').textContent=t[1];
+
+function go(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+name));
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.go===name?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  if(name!=='respiro')stop();
+  scrollTo(0,0);
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{$('prompt').textContent='';go(b.dataset.go)}));
+$('to-diary').addEventListener('click',()=>{$('prompt').textContent=t[1];go('diario');$('note').focus()});
+
+/* respiro */
+const PATTERNS=[
+ {name:'Calmo 4–6',steps:[['Inspira',4,1],['Espira',6,.5]]},
+ {name:'Quadrato 4–4',steps:[['Inspira',4,1],['Trattieni',4,1],['Espira',4,.5],['Pausa',4,.5]]}
+];
+let pat=0,timer=null,tick=null,end=0;
+function renderPatterns(){$('patterns').innerHTML=PATTERNS.map((p,i)=>'<button type="button" data-p="'+i+'" aria-pressed="'+(i===pat)+'">'+p.name+'</button>').join('')}
+$('patterns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pat=+b.dataset.p;stop();renderPatterns()});
+function step(i){
+  const s=PATTERNS[pat].steps, cur=s[i%s.length];
+  if(i%s.length===0&&Date.now()>=end){stop();$('phase').textContent='Ben fatto';return}
+  $('phase').textContent=cur[0];
+  $('orb').style.transitionDuration=cur[1]+'s';
+  $('orb').style.transform='scale('+cur[2]+')';
+  timer=setTimeout(()=>step(i+1),cur[1]*1000);
+}
+function stop(){
+  clearTimeout(timer);clearInterval(tick);timer=null;
+  $('orb').style.transitionDuration='1s';$('orb').style.transform='';
+  $('phase').textContent='Quando vuoi';$('breath-btn').textContent='Inizia 2 minuti';$('breath-left').innerHTML='&nbsp;';
+}
+$('breath-btn').addEventListener('click',()=>{
+  if(timer){stop();return}
+  end=Date.now()+120000;$('breath-btn').textContent='Ferma';
+  const left=()=>{const s=Math.max(0,Math.round((end-Date.now())/1000));$('breath-left').textContent=s?'Ancora '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'Termina questo respiro'};
+  left();tick=setInterval(left,1000);step(0);
+});
+
+/* diario */
+let asking=null;
+function renderEntries(){
+  const list=load('diary',[]), box=$('entries');box.textContent='';
+  if(!list.length){box.innerHTML='<p class="soft">Le pagine che salvi compariranno qui.</p>';return}
+  list.forEach(en=>{
+    const d=document.createElement('div');d.className='entry';
+    const head=document.createElement('div');head.className='entry-head';
+    const when=document.createElement('span');
+    when.textContent=new Date(en.id).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
+    const del=document.createElement('button');del.type='button';del.className='link';
+    del.textContent=asking===en.id?'Conferma: elimina':'Elimina';
+    del.onclick=()=>{
+      if(asking!==en.id){asking=en.id;renderEntries();return}
+      asking=null;save('diary',load('diary',[]).filter(x=>x.id!==en.id));renderEntries();
+    };
+    head.append(when,del);d.append(head);
+    [['',en.note],['Gratitudine: ',en.thanks]].forEach(([l,v])=>{
+      if(!v)return;const p=document.createElement('p');p.className='text';p.textContent=l+v;d.append(p);
+    });
+    box.append(d);
+  });
+}
+const draft=load('draft',{});
+['note','thanks'].forEach(id=>{
+  $(id).value=draft[id]||'';
+  $(id).addEventListener('input',()=>{save('draft',{note:$('note').value,thanks:$('thanks').value});$('saved').textContent=''});
+});
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const note=$('note').value.trim(), thanks=$('thanks').value.trim();
+  if(!note&&!thanks){$('saved').textContent='Scrivi almeno una riga prima di salvare.';return}
+  const list=load('diary',[]);list.unshift({id:Date.now(),note,thanks});
+  const ok=save('diary',list);
+  save('draft',{});$('form').reset();$('prompt').textContent='';
+  $('saved').textContent=ok?'Salvato.':'Il telefono non è riuscito a salvare. Copia il testo prima di chiudere.';
+  renderEntries();
+});
+
+/* volti: ritratti illustrati, sguardo lucido rivolto in alto */
+const PEOPLE=[
+ {label:'Ritratto di una donna anziana dallo sguardo commosso e fiducioso',bg:'#d9d3ec',skin:'#e9bd9c',shade:'#cf9a7b',hair:'#b9bcc0',iris:'#55706e',top:'#6c5f9e',style:'bun',age:true,tear:true},
+ {label:'Ritratto di un giovane dallo sguardo commosso e fiducioso',bg:'#efe3cc',skin:'#8a5638',shade:'#6d3f28',hair:'#231a18',iris:'#3a2114',top:'#2f6258',style:'curly'},
+ {label:'Ritratto di una giovane donna dallo sguardo commosso e fiducioso',bg:'#cfe0da',skin:'#f0c7a4',shade:'#d8a07f',hair:'#5a3526',iris:'#6a4526',top:'#b5677a',style:'long',tear:true},
+ {label:'Ritratto di un uomo con la barba dallo sguardo commosso e fiducioso',bg:'#f1d9cc',skin:'#c68a63',shade:'#a96d4b',hair:'#4a4443',iris:'#3f2a1c',top:'#3d5a80',style:'beard',age:true}
+];
+function face(f,n){
+  const c=(x,y,r,fill,extra='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${extra}/>`;
+  const path=(d,fill,extra='')=>`<path d="${d}" fill="${fill}" ${extra}/>`;
+  const line=(d,col,w,extra='')=>path(d,'none',`stroke="${col}" stroke-width="${w}" stroke-linecap="round" ${extra}`);
+  const eye=(x,i)=>{
+    const id='eye'+n+i, shape=`M${x-10} 68Q${x} 58 ${x+10} 68Q${x} 75 ${x-10} 68Z`;
+    return `<clipPath id="${id}"><path d="${shape}"/></clipPath>`+path(shape,'#fbf7f3')+
+      `<g clip-path="url(#${id})">`+c(x,65.5,5.6,f.iris)+c(x,65.5,2.6,'#140d0a')+c(x+2.2,63.4,1.9,'#fff')+c(x-2.2,67.8,1,'#fff')+'</g>'+
+      line(`M${x-10.5} 68Q${x} 57.5 ${x+10.5} 68`,'#33201a',2)+
+      line(`M${x-7} 72.6Q${x} 75.4 ${x+7} 72.6`,'#fff',1.3,'opacity=".75"')+
+      line(`M${x-8} 76Q${x} 79 ${x+8} 76`,f.shade,1,'opacity=".7"');
+  };
+  let back='',front='';
+  if(f.style==='bun'){
+    back=c(60,22,16,f.hair)+path('M24 92C16 40 36 26 60 26s44 14 36 66Z',f.hair);
+    front=path('M28 66C26 38 44 30 62 31c20 1 32 13 30 35C84 50 72 43 64 40 54 52 40 54 28 66Z',f.hair);
+  }else if(f.style==='long'){
+    back=path('M20 140C14 108 24 92 24 62 24 36 40 24 60 24s36 12 36 38c0 30 10 46 4 78Z',f.hair);
+    front=path('M28 70C26 40 42 30 60 30s34 10 32 40C84 56 76 46 70 40 60 54 42 56 28 70Z',f.hair);
+  }else if(f.style==='curly'){
+    front=[[31,56,9],[33,43,11],[43,34,12],[56,30,12],[70,31,12],[82,37,11],[89,48,10],[90,59,7],[48,40,9],[63,37,9],[76,42,9]].map(a=>c(a[0],a[1],a[2],f.hair)).join('');
+  }else{
+    front=path('M28 66C24 34 46 27 62 28c22 1 33 15 30 38-4-13-8-19-13-22-14 6-34 6-45 1-3 5-5 11-6 21Z',f.hair)+
+      path('M29 82C32 116 46 124 60 124s28-8 31-42c-7 12-13 14-19 13-6-6-18-6-24 0-6 1-12-1-19-13Z',f.hair);
+  }
+  const wrinkles=f.age?line('M33 70l-4-2M33 74l-4 1M87 70l4-2M87 74l4 1M46 46q14-3 28 0',f.shade,1,'opacity=".7"'):'';
+  return `<svg viewBox="0 0 120 150" role="img" aria-label="${f.label}">`+
+    `<rect width="120" height="150" fill="${f.bg}"/>`+c(24,22,46,'#fff','opacity=".45"')+back+
+    path('M49 96h22v24H49Z',f.shade)+
+    path('M10 150c2-27 22-36 39-37 5 9 17 9 22 0 17 1 37 10 39 37Z',f.top)+
+    c(29,72,6,f.skin)+c(91,72,6,f.skin)+
+    path('M29 64c0-24 14-35 31-35s31 11 31 35c0 30-16 47-31 47S29 94 29 64Z',f.skin)+
+    front+eye(46,'a')+eye(74,'b')+
+    /* sopracciglia sollevate al centro: commozione */
+    line('M35 58Q42 55 54 52',f.style==='bun'?'#8d8b8a':'#2e1f1a',2.4)+line('M85 58Q78 55 66 52',f.style==='bun'?'#8d8b8a':'#2e1f1a',2.4)+
+    line('M61 71q-1 9-4 13q3 2.5 7 .5',f.shade,1.6)+
+    c(39,83,6,'#d9696a','opacity=".22"')+c(81,83,6,'#d9696a','opacity=".22"')+
+    /* sorriso appena accennato: speranza */
+    line('M49 95q3 3 11 3t11-3','#8c3f3d',2.6)+line('M55 101.5q5 1.500 10 0',f.shade,1.2)+
+    wrinkles+
+    (f.tear?path('M81 76q4.500 7 0 9.500q-4.500-2.500 0-9.500Z','#dff1ff','stroke="#8fbcd6" stroke-width=".7"'):'')+
+    '</svg>';
+}
+$('faces').innerHTML=PEOPLE.map(face).join('');
+
+/* musica: tutto sintetizzato nel browser */
+const CATS=[
+ ['dormire','Dormire',[['notte','Notte profonda','Accordi lenti e gravi'],['pioggia','Pioggia leggera','Pioggia con un fondo morbido']]],
+ ['calmarsi','Calmarsi',[['acqua','Acqua ferma','Note rade e distese'],['onde','Riva del mare','Onde lente e accordi caldi']]],
+ ['sognare','Sognare',[['nuvole','Nuvole','Arpeggi che si allontanano'],['carillon','Carillon','Piccole note luminose']]],
+ ['carica','Ricaricarsi',[['mattino','Mattino','Ritmo allegro e leggero'],['passo','Passo deciso','Più veloce, per muoversi']]]
+];
+const hz=m=>440*Math.pow(2,(m-69)/12), pick=a=>a[Math.floor(Math.random()*a.length)];
+function engine(ctx){
+  const out=ctx.createGain(), comp=ctx.createDynamicsCompressor();
+  out.connect(comp);comp.connect(ctx.destination);
+  const bus=ctx.createGain(), send=ctx.createGain(), delay=ctx.createDelay(2), fb=ctx.createGain(), damp=ctx.createBiquadFilter();
+  bus.connect(out);delay.delayTime.value=.46;fb.gain.value=.45;damp.type='lowpass';damp.frequency.value=2200;
+  send.connect(delay);delay.connect(damp);damp.connect(fb);fb.connect(delay);damp.connect(out);
+  const noise=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate), d=noise.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  function env(t,dur,vol,att){
+    const g=ctx.createGain();
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);
+    g.gain.setTargetAtTime(0,t+att,Math.max(.02,(dur-att)/4));
+    g.connect(bus);return g;
+  }
+  function tone(t,m,dur,vol,o={}){
+    const g=env(t,dur,vol,o.att??.02), os=ctx.createOscillator();
+    os.type=o.type||'sine';os.frequency.value=hz(m);os.detune.value=o.detune||0;
+    os.connect(g);if(o.echo){const e=ctx.createGain();e.gain.value=o.echo;g.connect(e);e.connect(send)}
+    os.start(t);os.stop(t+dur+.5);
+  }
+  function pad(t,notes,dur,vol){
+    notes.forEach(m=>[-6,6].forEach(c=>tone(t,m,dur*1.5,vol,{att:dur*.45,detune:c,type:'triangle'})));
+  }
+  function wash(type,freq,vol,lfo,depth){
+    const src=ctx.createBufferSource(), f=ctx.createBiquadFilter(), g=ctx.createGain();
+    src.buffer=noise;src.loop=true;f.type=type;f.frequency.value=freq;g.gain.value=vol;
+    src.connect(f);f.connect(g);g.connect(bus);src.start();
+    if(lfo){const l=ctx.createOscillator(), a=ctx.createGain();l.frequency.value=lfo;a.gain.value=vol*depth;l.connect(a);a.connect(g.gain);l.start()}
+  }
+  function kick(t){
+    const g=env(t,.3,.32,.005), os=ctx.createOscillator();
+    os.frequency.setValueAtTime(130,t);os.frequency.exponentialRampToValueAtTime(48,t+.15);
+    os.connect(g);os.start(t);os.stop(t+.45);
+  }
+  function hat(t,vol){
+    const src=ctx.createBufferSource(), f=ctx.createBiquadFilter();
+    src.buffer=noise;f.type='highpass';f.frequency.value=6500;
+    src.connect(f);f.connect(env(t,.07,vol,.003));src.start(t,Math.random()*3);src.stop(t+.14);
+  }
+  return {out,tone,pad,wash,kick,hat};
+}
+/* ogni brano: durata di un passo in secondi e che cosa suona a ogni passo */
+const beat=(bpm,chords,lead)=>e=>({step:60/bpm/2,play(i,t){
+  const c=chords[Math.floor(i/8)%chords.length];
+  if(i%8===0)e.pad(t,c,60/bpm*4,.018);
+  if(i%2===0)e.kick(t);
+  e.hat(t,i%2?.07:.03);
+  if(i%4===0)e.tone(t,c[0]-12,.4,.14,{type:'triangle'});
+  e.tone(t,c[lead[i%lead.length]]+12,.32,.075,{type:'triangle',echo:.25});
+}});
+const MUSIC={
+  notte:e=>{e.wash('lowpass',260,.09,.07,.5);const ch=[[45,52,57,60],[41,48,53,57],[43,50,55,59],[40,47,52,55]];
+    return {step:11,play(i,t){e.pad(t,ch[i%4],11,.04);if(i%2)e.tone(t+4,pick([69,72,76]),6,.025,{att:.5,echo:.6})}}},
+  pioggia:e=>{e.wash('highpass',1400,.05,.11,.25);e.wash('lowpass',700,.12,.05,.3);const ch=[[48,55,64],[45,52,60],[41,48,57]];
+    return {step:10,play(i,t){e.pad(t,ch[i%3],10,.025);for(let k=0;k<14;k++)e.tone(t+Math.random()*10,pick([84,86,88,91,93]),.12,.012,{echo:.3})}}},
+  acqua:e=>{const ch=[[48,55,59,64],[45,52,55,60],[41,48,52,57],[43,50,55,59]];
+    return {step:2,play(i,t){if(i%4===0)e.pad(t,ch[(i/4)%4],8,.033);if(i%4!==3)e.tone(t+Math.random()*.4,pick([67,69,72,74,76,79]),3.5,.06,{att:.08,echo:.5})}}},
+  onde:e=>{e.wash('lowpass',600,.17,.11,.95);e.wash('highpass',2500,.015,.11,.95);const ch=[[50,57,62,66],[47,54,59,62],[43,50,55,59],[45,52,57,61]];
+    return {step:9,play(i,t){e.pad(t,ch[i%4],9,.03);e.tone(t+3,pick(ch[i%4])+12,5,.035,{att:.6,echo:.5})}}},
+  nuvole:e=>{const ch=[[53,60,64,67,71],[55,62,66,69,74],[52,59,62,67,71],[57,60,64,69,72]];
+    return {step:.55,play(i,t){const c=ch[Math.floor(i/16)%4];if(i%16===0)e.pad(t,c.slice(0,3),8.8,.028);const u=i%8;e.tone(t,c[u<5?u:8-u]+12,1.8,.045,{att:.05,echo:.7})}}},
+  carillon:e=>{const ch=[[60,64,67],[57,60,64],[65,69,72],[67,71,74]];
+    return {step:.5,play(i,t){const c=ch[Math.floor(i/12)%4];if(i%12===0)e.pad(t,c.map(m=>m-12),6,.025);if(Math.random()<.75){const m=pick(c)+24;e.tone(t,m,1.6,.06,{att:.005,echo:.5});e.tone(t,m+12,.5,.015,{att:.005})}}}},
+  mattino:beat(100,[[60,64,67],[55,59,62],[57,60,64],[53,57,60]],[0,1,2,1,0,2,1,2]),
+  passo:beat(118,[[62,66,69],[67,71,74],[59,62,66],[57,61,64]],[0,2,1,2,0,1,2,1])
+};
+let cat='calmarsi', playing=null, minutes=20;
+const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7Z"/></svg>';
+const PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg>';
+function renderMusic(){
+  $('cats').innerHTML=CATS.map(c=>'<button type="button" data-c="'+c[0]+'" aria-pressed="'+(c[0]===cat)+'">'+c[1]+'</button>').join('');
+  $('tracks').innerHTML=CATS.find(c=>c[0]===cat)[2].map(t=>{const on=playing&&playing.id===t[0];
+    return '<button type="button" class="track" data-t="'+t[0]+'" aria-pressed="'+!!on+'"><span class="play">'+(on?PAUSE:PLAY)+'</span><span><span>'+t[1]+'</span><span class="soft small">'+t[2]+'</span></span></button>'}).join('');
+  $('timers').innerHTML=[10,20,30,0].map(m=>'<button type="button" data-m="'+m+'" aria-pressed="'+(m===minutes)+'">'+(m?m+' minuti':'Mai')+'</button>').join('');
+  $('now').hidden=!playing;
+  $('now-name').textContent=playing?'In ascolto: '+playing.name:'';
+}
+const level=()=>$('vol').value/100;
+function stopMusic(fade=.6){
+  if(!playing)return;
+  const {ctx,out,timer}=playing;playing=null;clearInterval(timer);
+  out.gain.cancelScheduledValues(ctx.currentTime);out.gain.setValueAtTime(out.gain.value,ctx.currentTime);
+  out.gain.linearRampToValueAtTime(0,ctx.currentTime+fade);
+  setTimeout(()=>ctx.close(),fade*1000+100);renderMusic();
+}
+function startMusic(id){
+  stopMusic(.3);
+  const name=CATS.flatMap(c=>c[2]).find(t=>t[0]===id)[1];
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC){$('now').hidden=false;$('now-name').textContent='Questo telefono non riesce a riprodurre la musica.';return}
+  const ctx=new AC(), e=engine(ctx);ctx.resume();
+  e.out.gain.setValueAtTime(0,0);e.out.gain.linearRampToValueAtTime(level(),1.5);
+  const track=MUSIC[id](e);let i=0,next=.05;
+  const me={id,name,ctx,out:e.out,started:Date.now()};
+  const run=()=>{
+    while(next<ctx.currentTime+3){track.play(i++,next);next+=track.step}
+    if(minutes&&Date.now()-me.started>=minutes*60000)stopMusic(8);
+  };
+  playing=me;run();me.timer=setInterval(run,500);renderMusic();
+}
+$('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;renderMusic()});
+$('tracks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;playing&&playing.id===b.dataset.t?stopMusic():startMusic(b.dataset.t)});
+$('timers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;minutes=+b.dataset.m;if(playing)playing.started=Date.now();renderMusic()});
+$('vol').addEventListener('input',()=>{if(!playing)return;const g=playing.out.gain,t=playing.ctx.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(level(),t,.05)});
+$('now-stop').addEventListener('click',()=>stopMusic());
+renderMusic();
+
+/* promemoria, solo nell'app installata */
+if(native){
+  $('reminder').hidden=false;
+  const show=()=>{const r=load('reminder',null);if(r)$('rem-time').value=r;
+    $('rem-btn').textContent=r?'Disattiva':'Attiva';
+    $('rem-msg').textContent=r?'Ti ricordo di fermarti ogni giorno alle '+r+'.':''};
+  const set=async time=>{
+    try{
+      if(!await native.setReminder(time)){$('rem-msg').textContent='Le notifiche sono bloccate. Attivale per Quiete nelle impostazioni del telefono.';return}
+      save('reminder',time);show();
+    }catch(e){$('rem-msg').textContent='Non sono riuscito a impostare il promemoria. Riprova.'}
+  };
+  $('rem-btn').addEventListener('click',()=>set(load('reminder',null)?null:$('rem-time').value||'20:30'));
+  $('rem-time').addEventListener('change',()=>{if(load('reminder',null)&&$('rem-time').value)set($('rem-time').value)});
+  show();
+}
+
+renderMood();renderPatterns();renderEntries();
+})();
+</script>
+</body>
+</html>

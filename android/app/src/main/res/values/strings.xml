@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Quiete</string>
+    <string name="title_activity_main">Quiete</string>
+    <string name="package_name">app.quiete.benessere</string>
+    <string name="custom_url_scheme">app.quiete.benessere</string>
+</resources>

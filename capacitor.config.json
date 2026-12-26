@@ -1,0 +1,9 @@
+{
+  "appId": "app.quiete.benessere",
+  "appName": "Quiete",
+  "webDir": "www",
+  "backgroundColor": "#e9efec",
+  "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_stat_quiete", "iconColor": "#6c5f9e" }
+  }
+}

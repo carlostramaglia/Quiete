@@ -1,0 +1,26 @@
+{
+  "name": "quiete",
+  "version": "1.0.0",
+  "description": "Quiete, app per il benessere interiore",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "sync": "npm run build && cap sync",
+    "android": "npm run sync && cap open android",
+    "ios": "npm run sync && cap open ios"
+  },
+  "private": "true",
+  "type": "module",
+  "dependencies": {
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/core": "^8.7.2",
+    "@capacitor/ios": "^8.7.2",
+    "@capacitor/local-notifications": "^8.3.2",
+    "@capacitor/preferences": "^8.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.2",
+    "@fontsource/figtree": "^6.0.0",
+    "@fontsource/young-serif": "^6.0.0",
+    "esbuild": "^0.28.2"
+  }
+}
