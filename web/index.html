@@ -117,7 +117,8 @@ nav button[aria-current="page"]{background:none;border-bottom-color:var(--accent
 .track .play{border-radius:3px}
 .orb{background:radial-gradient(circle at 42% 36%,#fdfbf5,#cbc4b4 62%,#1f4e63 135%)}
 .phase{background:var(--surface);padding:4px 16px}
-body.calm .hero{display:none}
+.place{margin:6px 0 -14px;text-align:right;font-size:13px;color:var(--soft)}
+body.calm .hero,body.calm .place{display:none}
 body.calm .orb{filter:saturate(.3)}
 </style>
 </head>
@@ -586,6 +587,61 @@ function scenes(){
   const door=(x,base,w,h,f='#1f4e63')=>P(`M${x} ${base}v${-(h-w/2)}a${w/2} ${w/2} 0 0 1 ${w} 0v${h-w/2}Z`,f)+L(`M${x+w/2} ${base-h+2}V${base}`,'#123646',1.3);
   const stones=(y,rows)=>{let o='';for(let r=0;r<rows;r++){let x=-rnd(0,20);while(x<360){const w=rnd(18,40);o+=R(x.toFixed(1),y+r*13,w,12,['#d6cfbd','#c3baa5','#e2dccd','#b0a690'][Math.floor(rnd(0,4))%4],'rx="5"');x+=w+1.5}}return o};
   const leaves=(cx,cy,rx,ry,n)=>{let o='';for(let i=0;i<n;i++){const a=rnd(0,6.283),d=Math.sqrt(rnd(0,1)),x=(cx+Math.cos(a)*rx*d).toFixed(1),y=(cy+Math.sin(a)*ry*d).toFixed(1);o+=`<ellipse cx="${x}" cy="${y}" rx="${rnd(5,8)}" ry="2.1" fill="${['#5d6e4a','#7c8b66','#96a283','#47573a'][i%4]}" transform="rotate(${rnd(-70,70)} ${x} ${y})"/>`}return o};
+  /* altri luoghi d'Italia */
+  const house=(x,y,w,h,f,win='#4a4038')=>{let o=R(x,y,w,h,f);for(let j=y+5;j<y+h-9;j+=13)for(let i=x+5;i<x+w-7;i+=12)o+=R(i,j,4.5,7,win,'rx="2"');return o};
+  const boat=(x,y,s,f)=>P(`M${x} ${y}q${22*s} ${10*s} ${48*s} 0q${-4*s} ${9*s} ${-24*s} ${9*s}t${-24*s} ${-9*s}Z`,f);
+  const ripples=(y0,n,c)=>Array.from({length:n},()=>{const x=rnd(0,320),y=rnd(y0,286);return L(`M${x} ${y}h${rnd(14,42)}`,c,1.3,'opacity=".45"')}).join('');
+  const cypress=(x,base,h)=>P(`M${x} ${base}q${-h*.16} ${-h*.35} 0 ${-h}q${h*.16} ${h*.65} 0 ${h}Z`,'#2f4232');
+  const pine=(x,base,h)=>L(`M${x} ${base}q4 ${-h*.5} 0 ${-h*.8}`,'#5a4636',4)+P(`M${x-h*.45} ${base-h*.76}q${h*.1} ${-h*.3} ${h*.45} ${-h*.26}t${h*.45} ${h*.26}Z`,'#3f5540');
+  const more=[
+   ['Matera: case di tufo una sopra l’altra e un campanile',(()=>{let o=sky('url(#sera)')+P('M0 200L60 150 130 118 190 96 250 124 310 148 360 170V290H0Z','#b59a74');
+     o+=R(176,40,22,70,'#d8c29c')+P('M174 40l13-18 13 18Z','#a98f6a')+R(183,52,8,13,'#4a4038','rx="4"');
+     [[96,7,4],[124,9,3],[150,11,2],[178,12,1],[206,13,0],[234,13,0]].forEach(([y,n,inset])=>{let x=inset*22+rnd(-6,8);for(let i=0;i<n&&x<356;i++){const w=rnd(24,42),h=rnd(30,40),top=y+rnd(-8,8);o+=house(+x.toFixed(1),top,w,h,['#e6d3ae','#d8c097','#efe0bf','#c9ae85'][i%4]);o+=R(x.toFixed(1),top,w,3,'#a98f6a');x+=w+1}});
+     return o+R(0,268,360,22,'#8f7858')})()],
+   ['Val d’Orcia: colline, una strada bianca e i cipressi',(()=>{let o=sky()+C(292,66,22,'#fbe3b0')+P('M0 150Q80 108 170 140T360 118V290H0Z','#9aa98c')+P('M0 182Q110 130 230 178T360 160V290H0Z','#c2ae6e')+P('M0 222Q120 176 250 220T360 204V290H0Z','#8b9a5b');
+     o+=L('M180 290C150 260 250 244 210 224S150 200 214 170','#efe6cf',9);
+     [[238,236,44],[196,216,34],[168,203,28],[184,188,22],[204,178,18]].forEach(c=>o+=cypress(...c));
+     o+=R(222,146,44,24,'#d9b98a')+P('M218 147l26-14 26 14Z','#9a5a3f')+cypress(276,172,40)+cypress(286,172,30);
+     return o+P('M0 260Q90 230 190 268T360 256V290H0Z','#a98a4c','opacity=".55"')})()],
+   ['Lago di Como: montagne, un borgo sull’acqua e il campanile',(()=>{let o=sky()+P('M0 150L70 74 130 128 210 52 300 132 360 100V200H0Z','#7f96a0')+P('M0 176L60 126 140 166 236 112 360 170V200H0Z','#56705f')+R(0,188,360,102,'url(#mare)');
+     [[50,166,30,26,'#d8a46a'],[82,158,26,34,'#e9d9b4'],[110,170,34,22,'#b96f52'],[168,162,28,30,'#e6c58e'],[198,170,36,22,'#f1e6cc'],[236,164,26,28,'#c2805c']].forEach(q=>{o+=house(...q)+P(`M${q[0]-2} ${q[1]+1}l${q[2]/2+2} -9 ${q[2]/2+2} 9Z`,'#7c4a3a')});
+     o+=R(146,128,18,64,'#d9c7a4')+P('M144 128l11-18 11 18Z','#7c4a3a')+R(151,136,8,12,'#4a4038','rx="4"')+R(44,192,224,5,'#cfc7b4');
+     return o+ripples(204,16,'#dbe7ea')+boat(286,236,1,'#8a5a3c')})()],
+   ['Cinque Terre: case colorate sulla roccia a picco sul mare',(()=>{let o=sky()+R(0,196,360,94,'url(#mare)')+P('M40 252L66 170 100 120 160 96 232 86 300 104 360 90V252Z','#6f6a55');
+     const col=['#d98a62','#e8c27a','#c96f5c','#efe3c6','#a9b59a','#e2a18a'];let k=0;
+     [[106,104,6],[134,86,7],[164,74,8],[194,62,9]].forEach(([y,x,n])=>{for(let i=0;i<n&&x<330;i++){const w=rnd(24,34),h=rnd(34,46);o+=house(+x.toFixed(1),y+rnd(-6,8),w,h,col[(k++*5)%6]);x+=w+1}});
+     o+=P('M30 262q20-42 70-36t80-4q60-12 110 4t70-6v42H30Z','#4b463c');
+     return o+ripples(262,12,'#dbe7ea')+boat(20,262,.7,'#1f4e63')})()],
+   ['Lago di Braies, nelle Dolomiti: cime chiare, bosco e barche sull’acqua',(()=>{let o=sky()+P('M0 190L48 96 66 112 96 52 122 98 140 82 184 150 228 60 246 84 270 46 312 120 330 102 360 150V190Z','#cbb7ac')+P('M96 52L122 98 112 104 120 190 84 190ZM270 46L312 120 296 130 300 190 262 190ZM228 60L246 84 232 190 214 190Z','#a8948d');
+     for(let x=-6;x<370;x+=13){const h=rnd(24,52);o+=P(`M${x} 196l9 ${-h} 9 ${h}Z`,x%2?'#2f4a3c':'#3d5c48')}
+     o+=R(0,194,360,96,'#3f8a87')+P('M60 194L96 252 122 210 140 224 184 196ZM228 194L270 256 312 206 330 216 360 196Z','#7fa9a0','opacity=".45"')+ripples(204,14,'#d7eeea');
+     return o+boat(70,238,1.1,'#8a5a3c')+boat(132,252,1.1,'#7a4c33')+boat(196,266,1.1,'#8a5a3c')})()],
+   ['Venezia: San Giorgio Maggiore sulla laguna',(()=>{let o=sky('url(#sera)')+C(78,92,26,'#fbe3b0')+R(0,184,360,106,'url(#mare)');
+     o+=R(96,166,230,22,'#c9b79a')+R(150,126,74,44,'#f1ebdd')+P('M146 126l41-28 41 28Z','#ddd4c0')+[156,174,196,214].map(x=>R(x,130,5,40,'#cfc5ae')).join('')+door(180,170,16,28,'#4a4038');
+     o+=P('M208 100a24 26 0 0 1 48 0Z','#8a9a98')+R(212,100,40,26,'#e4dbc6')+R(229,68,6,8,'#e4dbc6');
+     o+=R(266,62,22,108,'#a9624a')+R(264,56,26,14,'#efe6d2')+P('M266 56l11-34 11 34Z','#6f8f86')+[110,128,146,154].map(x=>house(x-14,150,14,18,'#b98a6a')).join('');
+     o+=ripples(196,22,'#f6d49c');[30,52,318,338].forEach((x,i)=>o+=L(`M${x} 282v${-44-(i%2)*14}`,'#3b2f28',5));
+     return o+P('M84 252q60 20 134 2l12-12-4 16q-60 24-126 6Z','#1c2226')})()],
+   ['Roma: il ponte sul Tevere, la cupola di San Pietro e i pini',(()=>{let o=sky('url(#sera)')+P('M0 180Q90 150 190 172T360 160V220H0Z','#8b7f6e');
+     o+=R(150,118,76,56,'#cfc2a8')+P('M156 120q2-52 32-62q30 10 32 62Z','#8a9aa2')+[170,188,206].map(x=>L(`M188 60Q${x} 80 ${x+(x-188)*.5} 120`,'#6f8088',1.2)).join('')+R(182,44,12,16,'#e4dbc6')+L('M188 44v-12M184 36h8','#5a4636',2);
+     o+=pine(46,182,82)+pine(86,184,62)+pine(316,172,74);
+     o+=R(0,210,360,80,'url(#mare)')+P('M0 188H360V232H334a30 30 0 0 0-60 0H254a30 30 0 0 0-60 0H174a30 30 0 0 0-60 0H94a30 30 0 0 0-60 0H0Z','#d9c9a8')+R(0,184,360,8,'#efe3c6');
+     [24,104,184,264,340].forEach(x=>o+=R(x-4,172,8,14,'#b9a580')+C(x,168,5,'#efe3c6'));
+     return o+ripples(238,18,'#f6d49c')})()],
+   ['Agrigento: il tempio greco nella Valle dei Templi',(()=>{let o=sky('url(#sera)')+P('M0 196Q110 168 200 188T360 178V290H0Z','#9a9a6c')+R(58,196,244,10,'#c9a369')+R(66,188,228,10,'#dbb77c')+R(74,180,212,10,'#e8c78d');
+     for(let i=0;i<6;i++){const x=84+i*36;o+=R(x,104,16,76,'#e3bd80')+R(x+10,104,6,76,'#b98f58')+R(x-4,98,24,7,'#efd09a')+L(`M${x+5} 108v68`,'#b98f58',1)}
+     o+=R(76,82,208,17,'#e8c78d')+R(76,93,208,3,'#b98f58')+P('M74 82L180 46 286 82Z','#efd09a')+P('M96 78L180 54 264 78Z','#cfa56a');
+     o+=P('M0 240Q120 212 240 244T360 232V290H0Z','#8f6a48')+L('M320 262q-4-22 4-38m-2 18-16-18m18 8 18-20','#5a4636',4);
+     for(let i=0;i<70;i++)o+=C(rnd(284,354),rnd(198,236),rnd(1.8,3.6),i%3?'#fbf3ee':'#eec9c9');
+     return o+leaves(36,244,34,20,70)})()],
+   ['Costiera Amalfitana: Positano tra la montagna e il mare',(()=>{let o=sky()+P('M0 200L0 60 56 92 112 40 166 112 240 150 360 176V220H0Z','#6f8270')+R(0,222,360,68,'url(#mare)');
+     const col=['#f3e7d0','#e2a18a','#e8c27a','#f7f1e4','#c96f5c','#d9b7a0'];let k=0;
+     [[108,26,3],[132,12,5],[156,0,7],[180,0,8]].forEach(([y,x,n])=>{for(let i=0;i<n;i++){const w=rnd(25,35),h=rnd(32,40);o+=house(+x.toFixed(1),y+rnd(-6,6),w,h,col[(k++*5)%6]);x+=w+1}});
+     o+=R(208,188,40,26,'#e6dcc6')+P('M206 190q4-30 22-30t22 30Z','#d8b64a')+[216,228,240].map(x=>L(`M228 160Q${x} 172 ${x+(x-228)*.4} 190`,'#4d7a55',2.5)).join('')+R(224,152,8,9,'#e6dcc6');
+     o+=P('M0 214H262q20 4 40 18H0Z','#d8c6a0');[40,72,104,136].forEach((x,i)=>o+=P(`M${x-11} 222a11 8 0 0 1 22 0Z`,i%2?'#c96f5c':'#1f4e63')+L(`M${x} 222v7`,'#5a4636',1));
+     return o+ripples(240,16,'#dbe7ea')+boat(292,252,.9,'#f7f1e4')})()]
+  ];
+  const NAMES=['Valle d’Itria','Alberobello','Puglia, il mare','Puglia','Valle d’Itria, l’ulivo','Puglia, la sera','Puglia','Valle d’Itria','Matera','Val d’Orcia','Lago di Como','Cinque Terre','Lago di Braies','Venezia','Roma','Agrigento','Positano'];
   return [
    ['Un trullo: tetto di pietra a cono, muro di calce e porta blu',sky()+cone(180,208,128,164)+R(0,206,360,84,'url(#calce)')+R(0,206,360,5,'#8d877a','opacity=".5"')+P('M360 206v84H190L290 206Z','#8f8a80','opacity=".28"')+door(148,290,64,72)],
    ['Tre trulli sotto il cielo',sky()+cone(82,214,70,104)+cone(286,218,66,92)+cone(184,206,92,152)+R(12,212,336,78,'url(#calce)')+R(120,204,128,86,'url(#calce)')+P('M248 204v86h-50Z','#8f8a80','opacity=".22"')+door(164,290,40,62)+door(52,290,30,46)+door(280,290,30,46,'#8a5a3c')],
@@ -595,7 +651,7 @@ function scenes(){
    ['Il mare la sera, con il sole basso',sky('url(#sera)')+C(180,150,30,'#fbe3b0')+R(0,166,360,124,'url(#mare)')+[0,1,2,3,4,5,6,7].map(i=>L(`M${180-10-i*7} ${176+i*12}h${20+i*14}`,'#f6d49c',2.5,`opacity="${(.85-i*.09).toFixed(2)}"`)).join('')+P('M0 262q70-22 128 4t96 24H0Z','#2e332f')],
    ['Una finestra con le persiane blu su un muro di calce',R(0,0,360,290,'url(#calce)')+R(122,70,116,150,'#d8d1c0')+R(134,80,92,132,'#233038')+R(92,80,42,132,'#1f4e63')+R(226,80,42,132,'#1f4e63')+[0,1,2,3,4,5,6,7,8,9].map(i=>L(`M97 ${92+i*12}h32M231 ${92+i*12}h32`,'#123646',2)).join('')+L('M180 80v132M134 142h92','#e9e4d8',3)+R(114,214,132,10,'#cfc7b4')+P('M114 224h132l26 20H140Z','#8f8a80','opacity=".25"')+L('M360 20q-60 20-92 66','#8f8a80',3,'opacity=".3"')+[[336,30],[318,44],[300,52],[292,68],[322,62],[272,82],[346,44]].map((q,i)=>`<ellipse cx="${q[0]}" cy="${q[1]}" rx="15" ry="4" fill="#8f8a80" opacity=".3" transform="rotate(${i%2?35:-25} ${q[0]} ${q[1]})"/>`).join('')],
    ['Colline della valle con un trullo lontano',sky('url(#sera)')+C(270,84,22,'#fbe3b0')+P('M0 150Q90 112 180 140T360 126V290H0Z','#8b9a8c')+P('M0 180Q120 142 230 176T360 164V290H0Z','#7c8b66')+cone(108,178,26,38)+R(88,177,40,15,'url(#calce)')+P('M0 214Q100 186 220 212T360 204V290H0Z','#b79a68')+P('M0 248Q140 222 360 246V290H0Z','#8f5a41')+[0,1,2,3,4,5,6].map(i=>L(`M${-30+i*40} 290Q${80+i*40} 252 ${170+i*48} 244`,'#74462f',2,'opacity=".6"')).join('')+L('M296 214v-20','#4a3b2e',4)+leaves(296,186,26,17,60)]
-  ].map(([alt,body])=>`<svg class="hero" viewBox="0 0 360 290" role="img" aria-label="${alt}">${defs}${body}</svg>`);
+  ].concat(more).map(([alt,body],i)=>`<svg class="hero" viewBox="0 0 360 290" role="img" aria-label="${alt}">${defs}${body}</svg><p class="place">${NAMES[i]}</p>`);
 }
 const PICS=scenes();
 function showPicture(next){
