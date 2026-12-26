@@ -86,6 +86,16 @@ label{font-weight:600}
 input[type=range]{width:100%;accent-color:var(--lav)}
 .now{position:fixed;left:12px;right:12px;bottom:calc(68px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom)));max-width:436px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--lav-wash);border:1px solid var(--lav);border-radius:999px;padding:6px 6px 6px 18px;font-size:14px}
 .now[hidden]{display:none}
+/* conoscersi */
+.choices button[aria-pressed="true"],.wide[aria-pressed="true"]{background:var(--lav-wash);border-color:var(--lav)}
+.wide{width:100%;border-radius:18px;text-align:left;padding:14px 16px}
+.hide{display:none!important}
+ul.plain{margin:0;padding-left:20px}
+nav{padding-left:6px;padding-right:6px;gap:2px}
+nav button{padding:10px 4px;font-size:14px}
+body.calm figure{display:none}
+body.calm *{animation:none!important;transition:none!important}
+body.calm .thought,body.calm .orb{filter:saturate(.35)}
 .reminder[hidden]{display:none}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 input[type=time]{font:500 16px var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 14px}
@@ -112,9 +122,21 @@ nav button[aria-current="page"]{background:var(--lav-wash)}
       <figcaption class="soft small">Capita a tante persone di commuoversi. E di ricominciare a sperare.</figcaption>
     </figure>
     <div class="stack">
-      <h1>Che tempo fa dentro di te?</h1>
+      <h1>Come stai adesso?</h1>
       <div class="moods" id="moods"></div>
-      <p class="soft" id="mood-reply" aria-live="polite">Scegli quello che ti somiglia di più. Non ci sono risposte giuste.</p>
+      <p class="soft" id="mood-reply" aria-live="polite">Scegli una risposta. Non ci sono risposte sbagliate.</p>
+      <button type="button" class="wide" id="dunno" aria-expanded="false">Non so cosa provo</button>
+      <div class="panel hide" id="body-panel">
+        <p>Che cosa senti nel corpo? Puoi sceglierne più di una.</p>
+        <div class="choices" id="signs"></div>
+        <div id="guess" aria-live="polite"></div>
+      </div>
+      <button type="button" class="wide" id="over" aria-expanded="false">Sono in sovraccarico</button>
+      <div class="panel hide" id="over-panel">
+        <p class="small soft" id="over-count"></p>
+        <h2 id="over-step" aria-live="polite"></h2>
+        <div><button type="button" class="primary" id="over-next">Fatto, avanti</button></div>
+      </div>
     </div>
     <div class="panel thought">
       <p class="small soft">Pensiero di oggi</p>
@@ -184,6 +206,33 @@ nav button[aria-current="page"]{background:var(--lav-wash)}
     </div>
   </section>
 
+  <section class="view" id="v-io">
+    <div class="stack">
+      <h1>Conoscermi</h1>
+      <p class="soft">Scrivi poco alla volta. Puoi cambiare tutto quando vuoi.</p>
+    </div>
+    <div class="stack">
+      <h2>Quanta energia hai oggi?</h2>
+      <div class="choices" id="energy"></div>
+      <p class="soft small" id="energy-msg" aria-live="polite"></p>
+    </div>
+    <div class="stack">
+      <h2>La mia scheda</h2>
+      <p class="soft small">Ti aiuta a capire di che cosa hai bisogno. Se vuoi, puoi copiarla e mandarla a una persona di cui ti fidi.</p>
+      <label for="c-calma">Mi calma</label><textarea id="c-calma" placeholder="Per esempio: silenzio, una coperta, camminare"></textarea>
+      <label for="c-stanca">Mi stanca o mi dà fastidio</label><textarea id="c-stanca" placeholder="Per esempio: rumori forti, cambi di programma"></textarea>
+      <label for="c-piace">Mi piace e mi dà energia</label><textarea id="c-piace" placeholder="Per esempio: un interesse che ti appassiona"></textarea>
+      <label for="c-aiuto">Quando sto male, aiutami così</label><textarea id="c-aiuto" placeholder="Per esempio: parlami piano, lasciami tempo"></textarea>
+      <button type="button" class="primary" id="card-copy">Copia la scheda</button>
+      <p class="small soft" id="card-msg" aria-live="polite"></p>
+    </div>
+    <div class="panel">
+      <h2>Modalità tranquilla</h2>
+      <p class="small">Nasconde i volti, ferma i movimenti e attenua i colori.</p>
+      <button type="button" class="wide" id="calm" aria-pressed="false">Attiva la modalità tranquilla</button>
+    </div>
+  </section>
+
   <section class="view" id="v-aiuto">
     <div class="stack">
       <h1>Non devi affrontarlo senza nessuno</h1>
@@ -211,6 +260,7 @@ nav button[aria-current="page"]{background:var(--lav-wash)}
   <button data-go="respiro">Respira</button>
   <button data-go="musica">Musica</button>
   <button data-go="diario">Diario</button>
+  <button data-go="io">Io</button>
 </nav>
 
 <script src="native.js"></script>
@@ -227,11 +277,11 @@ const dayKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+S
 const cloud='M8 22h15a5 5 0 0 0 .5-10A7.5 7.5 0 0 0 9 13.5 4.3 4.3 0 0 0 8 22Z';
 const sun='<circle cx="16" cy="16" r="6"/><path d="M16 4v3M16 25v3M4 16h3M25 16h3M7.5 7.5l2 2M22.5 22.5l2 2M24.5 7.5l-2 2M9.5 22.5l-2 2"/>';
 const MOODS=[
- ['sereno','Sereno',sun,'Che bello. Prova a notare che cosa ti sta facendo bene oggi.'],
- ['variabile','Variabile','<circle cx="11" cy="10" r="4"/><path d="M11 2.5v1M3.5 10h1M5.5 4.5l1 1M17 4.5l-1 1"/><path d="M11 25h13a4.5 4.5 0 0 0 .3-9A6.5 6.5 0 0 0 12 17a4 4 0 0 0-1 8Z"/>','Un po’ e un po’. Va bene non avere un solo stato d’animo.'],
- ['nuvoloso','Nuvoloso','<path d="'+cloud+'"/>','Giornata pesante. Puoi scrivere due righe nel diario, senza ordine.'],
- ['pioggia','Pioggia','<path d="M8 19h15a5 5 0 0 0 .5-10A7.5 7.5 0 0 0 9 10.500 4.3 4.3 0 0 0 8 19Z"/><path d="M11 23l-1.500 4M17 23l-1.500 4M23 23l-1.500 4"/>','Mi dispiace che sia così. Un minuto di respiro può essere un primo passo.'],
- ['temporale','Temporale','<path d="M8 19h15a5 5 0 0 0 .5-10A7.5 7.5 0 0 0 9 10.500 4.3 4.3 0 0 0 8 19Z"/><path d="M17 19l-4 6h5l-3 5"/>','È tanto da portare. Parlane con qualcuno: in “Aiuto ora” trovi chi può ascoltarti.']
+ ['sereno','Bene',sun,'Che bello. Prova a notare che cosa ti sta facendo bene oggi.'],
+ ['variabile','Così così','<circle cx="11" cy="10" r="4"/><path d="M11 2.5v1M3.5 10h1M5.5 4.5l1 1M17 4.5l-1 1"/><path d="M11 25h13a4.5 4.5 0 0 0 .3-9A6.5 6.5 0 0 0 12 17a4 4 0 0 0-1 8Z"/>','Un po’ e un po’. Va bene non avere un solo stato d’animo.'],
+ ['nuvoloso','Giù','<path d="'+cloud+'"/>','Giornata pesante. Puoi scrivere due righe nel diario, senza ordine.'],
+ ['pioggia','Male','<path d="M8 19h15a5 5 0 0 0 .5-10A7.5 7.5 0 0 0 9 10.500 4.3 4.3 0 0 0 8 19Z"/><path d="M11 23l-1.500 4M17 23l-1.500 4M23 23l-1.500 4"/>','Mi dispiace che sia così. Un minuto di respiro può essere un primo passo.'],
+ ['temporale','Agitazione','<path d="M8 19h15a5 5 0 0 0 .5-10A7.5 7.5 0 0 0 9 10.500 4.3 4.3 0 0 0 8 19Z"/><path d="M17 19l-4 6h5l-3 5"/>','È tanto da portare. Parlane con qualcuno: in “Aiuto ora” trovi chi può ascoltarti.']
 ];
 const icon=p=>'<svg class="w" viewBox="0 0 32 32" aria-hidden="true">'+p+'</svg>';
 
@@ -507,6 +557,60 @@ $('timers').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('vol').addEventListener('input',()=>{if(!playing)return;const g=playing.out.gain,t=playing.ctx.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(level(),t,.05)});
 $('now-stop').addEventListener('click',()=>stopMusic());
 renderMusic();
+
+/* non so cosa provo */
+const SIGNS=[
+ ['Cuore veloce',['ansia','rabbia']],['Petto stretto',['ansia','tristezza']],['Stomaco chiuso',['ansia']],
+ ['Muscoli tesi',['rabbia','ansia']],['Caldo al viso',['rabbia','vergogna']],['Voglia di piangere',['tristezza','sovraccarico']],
+ ['Testa piena',['sovraccarico']],['Suoni e luci danno fastidio',['sovraccarico']],['Molta stanchezza',['stanchezza','tristezza']],
+ ['Voglia di nascondermi',['vergogna','sovraccarico']]
+];
+const FEEL={
+ ansia:['Ansia','Espira lentamente per 6 secondi, cinque volte.'],
+ rabbia:['Rabbia','Allontanati un momento e stringi un cuscino, poi lascia andare.'],
+ tristezza:['Tristezza','Scrivi a una persona di cui ti fidi, anche solo «oggi non sto bene».'],
+ sovraccarico:['Sovraccarico','Cerca un posto silenzioso e abbassa le luci.'],
+ stanchezza:['Stanchezza','Bevi un bicchiere d’acqua e riposa 10 minuti.'],
+ vergogna:['Vergogna','Ricorda che un errore è una cosa che è successa, non quello che sei.']
+};
+const chosen=new Set();
+$('signs').innerHTML=SIGNS.map((x,i)=>'<button type="button" data-i="'+i+'" aria-pressed="false">'+x[0]+'</button>').join('');
+$('signs').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;
+  chosen.has(i)?chosen.delete(i):chosen.add(i);b.setAttribute('aria-pressed',chosen.has(i));
+  const score={};chosen.forEach(k=>SIGNS[k][1].forEach(f=>score[f]=(score[f]||0)+1));
+  const top=Object.keys(score).sort((a,c)=>score[c]-score[a]).slice(0,2);
+  $('guess').innerHTML=top.length?'<p><b>Potrebbe essere:</b></p><ul class="plain">'+top.map(k=>'<li><b>'+FEEL[k][0]+'.</b> '+FEEL[k][1]+'</li>').join('')+'</ul><p class="small soft">È un’ipotesi. Se un sintomo è forte, nuovo o ti preoccupa, chiama un medico o il 112.</p>':'';
+});
+const toggle=(btn,panel)=>{const open=$(panel).classList.toggle('hide')===false;$(btn).setAttribute('aria-expanded',open);return open};
+$('dunno').addEventListener('click',()=>toggle('dunno','body-panel'));
+
+/* sovraccarico: un passo alla volta */
+const STEPS=['Fermati. Non devi decidere niente adesso.','Vai in un posto più tranquillo, se puoi.','Riduci rumori e luci. Usa tappi o cuffie.','Appoggia i piedi a terra e senti il pavimento.','Espira lentamente, tre volte.','Se serve, mostra a qualcuno: «Ho bisogno di silenzio per un po’».'];
+let n=0;
+const showStep=()=>{const end=n>=STEPS.length;$('over-count').textContent=end?'':'Passo '+(n+1)+' di '+STEPS.length;$('over-step').textContent=end?'Hai finito. Prenditi il tempo che serve.':STEPS[n];$('over-next').textContent=end?'Ricomincia':'Fatto, avanti'};
+$('over').addEventListener('click',()=>{if(toggle('over','over-panel')){n=0;showStep()}});
+$('over-next').addEventListener('click',()=>{n=n>=STEPS.length?0:n+1;showStep()});
+
+/* energia, scheda, modalità tranquilla */
+const ENERGY=[['Pochissima','Oggi fai solo le cose necessarie. Va bene così.'],['Poca','Scegli una cosa sola e fai pause.'],['Media','Alterna un impegno e una pausa.'],['Tanta','Puoi fare qualcosa che ti piace, senza riempire tutta la giornata.']];
+function renderEnergy(){
+  const v=load('energy',{})[dayKey(new Date())];
+  $('energy').innerHTML=ENERGY.map((x,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(v===i)+'">'+x[0]+'</button>').join('');
+  $('energy-msg').textContent=v===undefined?'':ENERGY[v][1];
+}
+$('energy').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const all=load('energy',{});all[dayKey(new Date())]=+b.dataset.i;save('energy',all);renderEnergy()});
+const FIELDS=['calma','stanca','piace','aiuto'], card=load('card',{});
+FIELDS.forEach(k=>{const el=$('c-'+k);el.value=card[k]||'';el.addEventListener('input',()=>{card[k]=el.value;save('card',card);$('card-msg').textContent=''})});
+$('card-copy').addEventListener('click',async()=>{
+  const text=FIELDS.filter(k=>$('c-'+k).value.trim()).map(k=>document.querySelector('label[for=c-'+k+']').textContent+': '+$('c-'+k).value.trim()).join('\n');
+  if(!text){$('card-msg').textContent='Scrivi almeno una riga prima di copiare.';return}
+  try{await navigator.clipboard.writeText(text);$('card-msg').textContent='Copiata. Ora puoi incollarla in un messaggio.'}
+  catch(e){$('card-msg').textContent='Non riesco a copiare. Seleziona il testo e copialo a mano.'}
+});
+function setCalm(on){document.body.classList.toggle('calm',on);$('calm').setAttribute('aria-pressed',on);$('calm').textContent=on?'Disattiva la modalità tranquilla':'Attiva la modalità tranquilla'}
+$('calm').addEventListener('click',()=>{const on=!load('calm',false);save('calm',on);setCalm(on)});
+setCalm(load('calm',false));renderEnergy();
 
 /* promemoria, solo nell'app installata */
 if(native){

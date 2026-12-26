@@ -6,7 +6,8 @@ Ultimo aggiornamento: [data]
 Quiete non richiede registrazione, non contiene pubblicità né strumenti di analisi
 e non invia i tuoi dati a chi ha creato l'app.
 
-Umore, diario e orario del promemoria sono salvati sul tuo dispositivo.
+Umore, energia, diario, scheda personale e impostazioni sono salvati sul tuo dispositivo.
+La scheda personale esce dall’app solo se la copi e la invii tu.
 Su Android il backup automatico dell'app è disattivato. Su iPhone questi dati
 possono essere inclusi nel backup del dispositivo (per esempio iCloud), secondo
 le impostazioni del telefono.

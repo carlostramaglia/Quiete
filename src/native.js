@@ -2,7 +2,7 @@ import { Capacitor } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
 import { LocalNotifications } from '@capacitor/local-notifications';
 
-const KEYS = ['moods', 'diary', 'draft', 'reminder'];
+const KEYS = ['moods', 'diary', 'draft', 'reminder', 'energy', 'card', 'calm'];
 const REMINDER_ID = 1;
 
 if (Capacitor.isNativePlatform()) {
