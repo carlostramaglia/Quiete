@@ -4,8 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Quiete</title>
-<meta name="claude:search" content="Quiete è una piccola app in italiano per il benessere interiore, laica e aperta a tutti. Si segna il proprio meteo interiore, si fa un respiro guidato, si legge un pensiero del giorno e si tiene un diario privato e si ascolta musica rilassante generata dall’app, per dormire, calmarsi, sognare o ricaricarsi. Aiuta a riconoscere ciò che si prova, a gestire il sovraccarico e a scrivere una scheda su di sé. In apertura ci sono quattro volti illustrati, commossi e fiduciosi. Colori salvia e lavanda, con un cerchio che respira.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600&display=swap">
+<meta name="description" content="Quiete: un piccolo aiuto per il benessere interiore. Umore, respiro, musica, diario e scheda personale.">
+<meta name="theme-color" content="#e9efec">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="fonts.css">
 <style>
 /* layout: una colonna da telefono, schede in basso, aiuto sempre in alto */
 :root{
@@ -230,13 +234,14 @@ nav button[aria-current="page"]{background:var(--lav-wash)}
     <div>
       <a class="num" href="tel:112"><span>Emergenze<br><span class="soft small">Sempre, tutti i giorni</span></span><b>112</b></a>
       <a class="num" href="tel:0223272327"><span>Telefono Amico Italia<br><span class="soft small">Ascolto, di norma dalle 9 alle 24</span></span><b>02 2327 2327</b></a>
-      <a class="num" href="tel:19696"><span>Telefono Azzurro<br><span class="soft small">Per bambini e adolescenti</span></span><b>19696</b></a>
-      <a class="num" href="tel:1522"><span>Antiviolenza e stalking<br><span class="soft small">Numero nazionale</span></span><b>1522</b></a>
+      <a class="num" href="tel:19696"><span>Telefono Azzurro<br><span class="soft small">Per bambini e adolescenti, sempre</span></span><b>19696</b></a>
+      <a class="num" href="tel:1522"><span>Antiviolenza e stalking<br><span class="soft small">Gratuito, sempre</span></span><b>1522</b></a>
     </div>
     <div class="panel">
       <h2>Parlare con qualcuno aiuta</h2>
       <p>Puoi scrivere o chiamare una persona di cui ti fidi, oppure chiedere al medico di famiglia o al consultorio come trovare uno psicologo.</p>
       <p class="soft small">Quiete è un piccolo aiuto al benessere. Non fa diagnosi e non sostituisce un professionista.</p>
+      <p class="small"><a href="privacy.html" style="color:var(--lav)">Privacy</a></p>
     </div>
   </section>
   </main>
@@ -598,6 +603,8 @@ $('card-copy').addEventListener('click',async()=>{
 function setCalm(on){document.body.classList.toggle('calm',on);$('calm').setAttribute('aria-pressed',on);$('calm').textContent=on?'Disattiva la modalità tranquilla':'Attiva la modalità tranquilla'}
 $('calm').addEventListener('click',()=>{const on=!load('calm',false);save('calm',on);setCalm(on)});
 setCalm(load('calm',false));renderEnergy();
+
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 renderMood();renderPatterns();renderEntries();
 })();

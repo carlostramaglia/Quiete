@@ -9,7 +9,7 @@ App costruita con Capacitor 8 a partire dalla versione web.
 - `src/`: la pagina dell'app (`index.html`) e le funzioni del telefono (`native.js`). **Si modifica qui.**
 - `android/`, `ios/`: i progetti nativi.
 - `www/`: generata da `npm run build`, da non modificare.
-- `web/`: la versione web originale.
+- `web/`: la web app, pubblicata con GitHub Pages dal flusso `Pubblica la web app`.
 
 ## Avvio
 
