@@ -120,6 +120,15 @@ nav button[aria-current="page"]{background:none;border-bottom-color:var(--accent
 .place{margin:6px 0 -14px;text-align:right;font-size:13px;color:var(--soft)}
 body.calm .hero,body.calm .place{display:none}
 body.calm .orb{filter:saturate(.3)}
+/* contenuti */
+details{border-top:1px solid var(--line);padding:12px 0}
+summary{cursor:pointer;font:400 18px/1.35 var(--display)}
+summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+details p,details ul{margin:10px 0 0}
+details ul{padding-left:20px}
+.out{display:flex;justify-content:space-between;align-items:center;gap:12px;text-decoration:none;color:inherit;border-top:1px solid var(--line);padding:14px 0}
+.out b{color:var(--accent);font-weight:600;white-space:nowrap}
+.say{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding:10px 0}
 </style>
 </head>
 <body>
@@ -172,6 +181,20 @@ body.calm .orb{filter:saturate(.3)}
       <button class="primary" id="breath-btn">Inizia 2 minuti</button>
       <p class="soft small" id="breath-left">&nbsp;</p>
     </div>
+    <div class="stack">
+      <h2>Meditazioni guidate</h2>
+      <p class="soft small">Un passo alla volta, al tuo ritmo. Puoi tenere gli occhi aperti e smettere quando vuoi.</p>
+      <div class="choices" id="meds"></div>
+      <div class="panel hide" id="med-panel">
+        <p class="small soft" id="med-count"></p>
+        <p id="med-step" aria-live="polite" style="font:400 21px/1.4 var(--display)"></p>
+        <div class="choices" style="justify-content:flex-start">
+          <button type="button" class="primary" id="med-next">Avanti</button>
+          <button type="button" id="med-voice" aria-pressed="false">Leggi ad alta voce</button>
+          <button type="button" id="med-close">Chiudi</button>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section class="view" id="v-diario">
@@ -206,6 +229,11 @@ body.calm .orb{filter:saturate(.3)}
       <h2>Si spegne da sola dopo</h2>
       <div class="choices" id="timers"></div>
     </div>
+    <div>
+      <h2>Ascolta su Spotify</h2>
+      <p class="soft small">Si apre Spotify con una ricerca già pronta. Scegli la playlist che preferisci. Vale la privacy di Spotify.</p>
+      <div id="spotify"></div>
+    </div>
   </section>
 
   <section class="view" id="v-io">
@@ -227,6 +255,14 @@ body.calm .orb{filter:saturate(.3)}
       <label for="c-aiuto">Quando sto male, aiutami così</label><textarea id="c-aiuto" placeholder="Per esempio: parlami piano, lasciami tempo"></textarea>
       <button type="button" class="primary" id="card-copy">Copia la scheda</button>
       <p class="small soft" id="card-msg" aria-live="polite"></p>
+    </div>
+    <div>
+      <h2>Capire meglio</h2>
+      <details><summary>Che cos’è il sovraccarico</summary><p>Succede quando arrivano più suoni, luci, richieste o emozioni di quante riesci a gestire. Puoi sentirti confuso o confusa, irritabile, o non riuscire a parlare.</p><p>Aiuta ridurre gli stimoli e rimandare le decisioni.</p></details>
+      <details><summary>Ansia: che cosa succede nel corpo</summary><p>Il corpo si prepara a un pericolo, anche quando il pericolo non c’è. Il cuore accelera, il respiro diventa corto, i muscoli si tendono.</p><p>Espirare lentamente e descrivere quello che vedi può aiutare. Se l’ansia torna spesso, parlane con un medico o uno psicologo.</p></details>
+      <details><summary>La fatica di sembrare sempre a posto</summary><p>Molte persone, comprese diverse persone autistiche, si sforzano di nascondere le proprie difficoltà per adattarsi. Questo sforzo stanca.</p><p>Prova a individuare un luogo e una persona con cui non devi recitare.</p></details>
+      <details><summary>Dormire un po’ meglio</summary><ul><li>Vai a letto e alzati più o meno alla stessa ora.</li><li>Spegni gli schermi mezz’ora prima.</li><li>Tieni la stanza buia, fresca e silenziosa.</li><li>Se non dormi, alzati e fai una cosa tranquilla.</li></ul></details>
+      <details><summary>Cura di sé, in piccolo</summary><ul><li>Bevi un bicchiere d’acqua.</li><li>Mangia qualcosa di semplice che ti va.</li><li>Lavati il viso o fai una doccia.</li><li>Esci per dieci minuti.</li><li>Manda un messaggio a qualcuno.</li></ul></details>
     </div>
     <div class="panel">
       <h2>Immagine di apertura</h2>
@@ -250,6 +286,19 @@ body.calm .orb{filter:saturate(.3)}
       <a class="num" href="tel:0223272327"><span>Telefono Amico Italia<br><span class="soft small">Ascolto, di norma dalle 9 alle 24</span></span><b>02 2327 2327</b></a>
       <a class="num" href="tel:19696"><span>Telefono Azzurro<br><span class="soft small">Per bambini e adolescenti, sempre</span></span><b>19696</b></a>
       <a class="num" href="tel:1522"><span>Antiviolenza e stalking<br><span class="soft small">Gratuito, sempre</span></span><b>1522</b></a>
+    </div>
+    <div>
+      <h2>Frasi pronte per chiedere aiuto</h2>
+      <p class="soft small">Tocca «Copia» e incolla in un messaggio.</p>
+      <div id="says"></div>
+      <p class="small soft" id="say-msg" aria-live="polite"></p>
+    </div>
+    <div>
+      <h2>Dove trovare sostegno</h2>
+      <details><summary>Medico di famiglia</summary><p>È un buon primo passo. Puoi dirgli come stai e chiedere a quale servizio rivolgerti.</p></details>
+      <details><summary>Consultorio e Centro di salute mentale</summary><p>Sono servizi pubblici della tua ASL. Cerca online il nome della tua ASL insieme a «consultorio» o «centro di salute mentale» per indirizzi e modalità di accesso.</p></details>
+      <details><summary>Autismo: valutazione e servizi</summary><p>Chiedi al medico di famiglia o alla ASL quali centri seguono le persone autistiche adulte nella tua zona. Esistono anche associazioni di persone autistiche e di familiari.</p></details>
+      <details><summary>A scuola o in università</summary><p>Molte scuole e università hanno uno sportello di ascolto o un servizio di consulenza psicologica.</p></details>
     </div>
     <div class="panel">
       <h2>Parlare con qualcuno aiuta</h2>
@@ -675,6 +724,44 @@ $('fix-picture').addEventListener('click',()=>{const st=load('picture',{});st.fi
 let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>60000)showPicture(true)});
 showPicture(true);
+
+/* meditazioni guidate */
+const MEDS=[
+ ['Tre minuti di calma',['Siediti o sdraiati come stai comodo.','Appoggia i piedi a terra, o la schiena al letto.','Inspira dal naso senza sforzo.','Espira più lentamente di come hai inspirato.','Ripeti per cinque respiri.','Nota una parte del corpo che ora è un po’ più morbida.']],
+ ['Cinque sensi',['Guarda intorno e nomina cinque cose che vedi.','Tocca quattro cose e senti come sono.','Ascolta tre suoni.','Riconosci due odori.','Nota un sapore in bocca.','Sei qui, adesso.']],
+ ['Ascolto del corpo',['Porta l’attenzione ai piedi.','Sali alle gambe. Se sono tese, lasciale andare.','Osserva la pancia mentre si muove.','Rilassa le spalle.','Apri un poco la mandibola.','Rilassa la fronte e gli occhi.']],
+ ['Essere gentile con me',['Pensa a una cosa che oggi è stata difficile.','Di’ a te: «È stato faticoso».','Di’ a te: «Capita anche ad altre persone».','Di’ a te: «Posso trattarmi con gentilezza».','Scegli un piccolo gesto di cura da fare dopo.']],
+ ['Prima di dormire',['Abbassa le luci e metti via il telefono dopo questa lettura.','Pensa a una cosa di oggi che è andata bene, anche piccola.','I pensieri di domani possono aspettare.','Espira lentamente, come un sospiro.','Lascia pesare il corpo sul letto.','Buonanotte.']]
+];
+let med=0, ms=0, voice=false;
+const canSpeak='speechSynthesis' in window;
+const hush=()=>{if(canSpeak)speechSynthesis.cancel()};
+const speak=text=>{if(!canSpeak||!voice)return;hush();const u=new SpeechSynthesisUtterance(text);u.lang='it-IT';u.rate=.82;speechSynthesis.speak(u)};
+function showMed(){
+  const steps=MEDS[med][1], end=ms>=steps.length;
+  $('med-count').textContent=end?MEDS[med][0]:MEDS[med][0]+' · passo '+(ms+1)+' di '+steps.length;
+  $('med-step').textContent=end?'Fine. Resta così quanto vuoi.':steps[ms];
+  $('med-next').textContent=end?'Ricomincia':'Avanti';
+  speak($('med-step').textContent);
+}
+$('meds').innerHTML=MEDS.map((m,i)=>'<button type="button" data-i="'+i+'">'+m[0]+'</button>').join('');
+$('meds').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;med=+b.dataset.i;ms=0;$('med-panel').classList.remove('hide');showMed();$('med-panel').scrollIntoView({block:'nearest'})});
+$('med-next').addEventListener('click',()=>{ms=ms>=MEDS[med][1].length?0:ms+1;showMed()});
+$('med-close').addEventListener('click',()=>{hush();$('med-panel').classList.add('hide')});
+if(!canSpeak)$('med-voice').hidden=true;
+$('med-voice').addEventListener('click',()=>{voice=!voice;$('med-voice').setAttribute('aria-pressed',voice);$('med-voice').textContent=voice?'Voce attiva':'Leggi ad alta voce';voice?showMed():hush()});
+document.querySelectorAll('nav button,.help-btn').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.go!=='respiro')hush()}));
+
+/* spotify: ricerche, così i collegamenti non scadono */
+$('spotify').innerHTML=[['Calma e quiete','calma e quiete'],['Meditazione guidata','meditazione guidata italiano'],['Pianoforte rilassante','peaceful piano'],['Suoni della natura','suoni della natura rilassanti'],['Per dormire','musica per dormire'],['Concentrazione senza parole','concentrazione musica strumentale']]
+  .map(([n,q])=>'<a class="out" href="https://open.spotify.com/search/'+encodeURIComponent(q)+'" target="_blank" rel="noopener noreferrer"><span>'+n+'</span><b>Apri</b></a>').join('');
+
+/* frasi pronte */
+const SAYS=['Oggi non sto bene. Puoi ascoltarmi un momento?','Ho bisogno di silenzio per un po’. Non ce l’ho con te.','Non riesco a parlare adesso. Ti scrivo appena posso.','Puoi dirmi le cose in modo chiaro, una alla volta?','Vorrei parlare con un professionista. Mi aiuti a cercarlo?'];
+$('says').innerHTML=SAYS.map((t,i)=>'<div class="say"><span>'+t+'</span><button type="button" data-i="'+i+'">Copia</button></div>').join('');
+$('says').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  try{await navigator.clipboard.writeText(SAYS[+b.dataset.i]);$('say-msg').textContent='Frase copiata.'}
+  catch(err){$('say-msg').textContent='Non riesco a copiare. Seleziona la frase e copiala a mano.'}});
 
 renderMood();renderPatterns();renderEntries();
 })();
