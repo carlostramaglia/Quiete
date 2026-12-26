@@ -577,7 +577,7 @@ function scenes(){
   const C=(x,y,r,f,x2='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${x2}/>`;
   const L=(d,c,w,x2='')=>P(d,'none',`stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${x2}`);
   const grad=(id,a,b,v)=>`<linearGradient id="${id}" x1="0" y1="0" x2="${v?0:1}" y2="${v?1:0}"><stop offset="0" style="stop-color:${a}"/><stop offset="1" style="stop-color:${b}"/></linearGradient>`;
-  const defs='<defs>'+grad('cielo','var(--sky)','#d3dddc',1)+grad('pietra','#c2baa9','#57524a')+grad('calce','#fdfbf5','#d9d3c5')+grad('mare','#3d6f86','#163a4c',1)+grad('sera','#8d93a8','#f0c79a',1)+'</defs>';
+  const defs='<defs>'+grad('cielo','var(--sky)','#d3dddc',1)+grad('pietra','#c2baa9','#57524a')+grad('calce','#fdfbf5','#d9d3c5')+grad('mare','#3d6f86','#163a4c',1)+grad('sera','#8d93a8','#f0c79a',1)+grad('mareP','#a9c0c8','#7f9daa',1)+'</defs>';
   const sky=(f='url(#cielo)')=>R(0,0,360,290,f);
   const cone=(cx,base,half,h)=>{
     const top=base-h;let o=P(`M${cx-half} ${base}Q${cx-half*.47} ${base-h*.36} ${cx-half*.07} ${top}h${half*.14}Q${cx+half*.47} ${base-h*.36} ${cx+half} ${base}Z`,'url(#pietra)');
@@ -641,6 +641,12 @@ function scenes(){
      o+=P('M0 214H262q20 4 40 18H0Z','#d8c6a0');[40,72,104,136].forEach((x,i)=>o+=P(`M${x-11} 222a11 8 0 0 1 22 0Z`,i%2?'#c96f5c':'#1f4e63')+L(`M${x} 222v7`,'#5a4636',1));
      return o+ripples(240,16,'#dbe7ea')+boat(292,252,.9,'#f7f1e4')})()]
   ];
+  /* stessa luce delle prime immagini: meno saturazione, più chiaro */
+  const soften=hex=>{
+    const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)), grey=.3*r+.59*g+.11*b;
+    return '#'+[r,g,b].map((v,i)=>{const muted=grey+(v-grey)*.68;return Math.round(muted+([238,236,229][i]-muted)*.24).toString(16).padStart(2,'0')}).join('');
+  };
+  const pastel=body=>body.replace(/url\(#sera\)/g,'url(#cielo)').replace(/url\(#mare\)/g,'url(#mareP)').replace(/#[0-9a-f]{6}\b/g,soften);
   const NAMES=['Valle d’Itria','Alberobello','Puglia, il mare','Puglia','Valle d’Itria, l’ulivo','Puglia, la sera','Puglia','Valle d’Itria','Matera','Val d’Orcia','Lago di Como','Cinque Terre','Lago di Braies','Venezia','Roma','Agrigento','Positano'];
   return [
    ['Un trullo: tetto di pietra a cono, muro di calce e porta blu',sky()+cone(180,208,128,164)+R(0,206,360,84,'url(#calce)')+R(0,206,360,5,'#8d877a','opacity=".5"')+P('M360 206v84H190L290 206Z','#8f8a80','opacity=".28"')+door(148,290,64,72)],
@@ -651,7 +657,7 @@ function scenes(){
    ['Il mare la sera, con il sole basso',sky('url(#sera)')+C(180,150,30,'#fbe3b0')+R(0,166,360,124,'url(#mare)')+[0,1,2,3,4,5,6,7].map(i=>L(`M${180-10-i*7} ${176+i*12}h${20+i*14}`,'#f6d49c',2.5,`opacity="${(.85-i*.09).toFixed(2)}"`)).join('')+P('M0 262q70-22 128 4t96 24H0Z','#2e332f')],
    ['Una finestra con le persiane blu su un muro di calce',R(0,0,360,290,'url(#calce)')+R(122,70,116,150,'#d8d1c0')+R(134,80,92,132,'#233038')+R(92,80,42,132,'#1f4e63')+R(226,80,42,132,'#1f4e63')+[0,1,2,3,4,5,6,7,8,9].map(i=>L(`M97 ${92+i*12}h32M231 ${92+i*12}h32`,'#123646',2)).join('')+L('M180 80v132M134 142h92','#e9e4d8',3)+R(114,214,132,10,'#cfc7b4')+P('M114 224h132l26 20H140Z','#8f8a80','opacity=".25"')+L('M360 20q-60 20-92 66','#8f8a80',3,'opacity=".3"')+[[336,30],[318,44],[300,52],[292,68],[322,62],[272,82],[346,44]].map((q,i)=>`<ellipse cx="${q[0]}" cy="${q[1]}" rx="15" ry="4" fill="#8f8a80" opacity=".3" transform="rotate(${i%2?35:-25} ${q[0]} ${q[1]})"/>`).join('')],
    ['Colline della valle con un trullo lontano',sky('url(#sera)')+C(270,84,22,'#fbe3b0')+P('M0 150Q90 112 180 140T360 126V290H0Z','#8b9a8c')+P('M0 180Q120 142 230 176T360 164V290H0Z','#7c8b66')+cone(108,178,26,38)+R(88,177,40,15,'url(#calce)')+P('M0 214Q100 186 220 212T360 204V290H0Z','#b79a68')+P('M0 248Q140 222 360 246V290H0Z','#8f5a41')+[0,1,2,3,4,5,6].map(i=>L(`M${-30+i*40} 290Q${80+i*40} 252 ${170+i*48} 244`,'#74462f',2,'opacity=".6"')).join('')+L('M296 214v-20','#4a3b2e',4)+leaves(296,186,26,17,60)]
-  ].concat(more).map(([alt,body],i)=>`<svg class="hero" viewBox="0 0 360 290" role="img" aria-label="${alt}">${defs}${body}</svg><p class="place">${NAMES[i]}</p>`);
+  ].concat(more.map(([alt,body])=>[alt,pastel(body)])).map(([alt,body],i)=>`<svg class="hero" viewBox="0 0 360 290" role="img" aria-label="${alt}">${defs}${body}</svg><p class="place">${NAMES[i]}</p>`);
 }
 const PICS=scenes();
 function showPicture(next){
